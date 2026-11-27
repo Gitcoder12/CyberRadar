@@ -71,3 +71,9 @@ This section supplements the maintainer-authored README above. The original text
 - Prioritizing a CVE listed in CISA KEV
 - Comparing CVSS severity with EPSS exploitation likelihood
 - Reviewing vulnerability exposure across vendors and time windows
+
+---
+
+## Repository navigation
+
+[Alphabetical file index](FILE_INDEX.md)
