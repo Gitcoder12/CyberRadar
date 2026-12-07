@@ -1,3 +1,22 @@
+
+<!-- BOOK-NAV-START -->
+## Contents
+
+| Chapter | Type |
+|---|---|
+| 01 · [Features](#features) | Chapter |
+| 02 · [Tech Stack](#tech-stack) | Chapter |
+| 03 · [Quick Start](#quick-start) | Chapter |
+| 04 · [License](#license) | Chapter |
+| 05 · [AI-maintained project notes (secondary — 2026-11-13)](#ai-maintained-project-notes-secondary-2026-11-13) | Chapter |
+| 06 · [Engineering Audit & Handover — 2026-11-17](#engineering-audit-handover-2026-11-17) | Chapter |
+| 07 · [Confirmed findings](#confirmed-findings) | Section |
+| 08 · [Next actions](#next-actions) | Section |
+| 09 · [Examples Used](#examples-used) | Chapter |
+<!-- BOOK-NAV-END -->
+
+---
+
 The NVD API enforces a 120-day window per request, so the code pulls the maximum 3 months the public API allows. This is an API limitation, not a bug.
 ***
 
@@ -72,8 +91,3 @@ This section supplements the maintainer-authored README above. The original text
 - Comparing CVSS severity with EPSS exploitation likelihood
 - Reviewing vulnerability exposure across vendors and time windows
 
----
-
-## Repository navigation
-
-[Alphabetical file index](FILE_INDEX.md)
