@@ -1,5 +1,7 @@
-from pydantic import BaseModel
 from typing import Optional
+
+from pydantic import BaseModel
+
 
 class Vulnerability(BaseModel):
     cve_id: str
@@ -9,4 +11,4 @@ class Vulnerability(BaseModel):
     epss_score: Optional[float] = None
     is_kev: bool = False
     vendor: str = "Unknown"
-    composite_risk: int = 0
+    composite_risk: Optional[int] = None
