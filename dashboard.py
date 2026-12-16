@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import datetime
-from fetcher import get_enriched_cves
+from fetcher import ThreatFeedError, get_enriched_cves
 
 st.set_page_config(page_title="CyberRadar | Threat Intel", layout="wide", page_icon="🛡️")
 
@@ -57,16 +57,40 @@ with st.sidebar:
 @st.cache_data(ttl=3600)
 def load_data(days):
     cves = get_enriched_cves(days, limit=1000)
-    return [cve.model_dump() for cve in cves]
+    records = [cve.model_dump() for cve in cves]
+    return {
+        "records": records,
+        "retrieved_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "window_days": days,
+        "missing_epss_count": sum(cve.epss_score is None and not cve.is_kev for cve in cves),
+        "unscored_risk_count": sum(cve.composite_risk is None for cve in cves),
+    }
 
-with st.spinner("📡 Scanning NVD, CISA KEV, and EPSS databases..."):
-    data = load_data(days_back)
+try:
+    with st.spinner("📡 Scanning NVD, CISA KEV, and EPSS databases..."):
+        snapshot = load_data(days_back)
+except ThreatFeedError as exc:
+    st.error(f"⚠️ {exc.source} data could not be retrieved. This scan is incomplete.")
+    st.warning(str(exc))
+    st.info("No partial threat snapshot is being displayed. Retry after the upstream feed recovers.")
+    st.stop()
 
+data = snapshot["records"]
 if not data:
-    st.error("⚠️ Failed to fetch data. Please wait 30 seconds and refresh.")
+    st.info("All configured feeds responded successfully, but no CVEs matched this publication window.")
+    st.caption(f"Last successful retrieval: {snapshot['retrieved_at_utc']} · UTC")
     st.stop()
 
 df = pd.DataFrame(data)
+st.caption(
+    f"Complete source retrieval · {snapshot['window_days']}-day NVD publication window · "
+    f"Retrieved {snapshot['retrieved_at_utc']} (UTC)."
+)
+if snapshot["unscored_risk_count"]:
+    st.warning(
+        f"{snapshot['unscored_risk_count']} CVE(s) have no composite risk score because "
+        "a required CVSS or EPSS input is missing. They are excluded from the posture average."
+    )
 
 if severity_filter:
     df = df[df["severity"].isin(severity_filter)]
@@ -144,11 +168,13 @@ st.divider()
 col_meter, col_table = st.columns([1, 2])
 with col_meter:
     st.subheader("⚠️ System Threat Posture")
-    total = len(df)
-    risk_score = (df["composite_risk"].mean() if total > 0 else 0)
+    scored_risks = df["composite_risk"].dropna()
+    risk_score = float(scored_risks.mean()) if not scored_risks.empty else 0.0
+    score_caption = f"{len(scored_risks)} of {len(df)} CVEs have complete CVSS + EPSS inputs"
+    st.caption(score_caption)
     fig = go.Figure(go.Indicator(
         mode="gauge+number", value=risk_score,
-        title={'text': "Weakness Level (%)", 'font': {'color': '#00f5d4'}},
+        title={'text': "Composite Risk (scored CVEs only)", 'font': {'color': '#00f5d4'}},
         gauge={'bar': {'color': "#ff003c" if risk_score > 50 else "#00f5d4"}, 'steps': [
             {'range': [0, 30], 'color': 'rgba(0, 245, 212, 0.1)'},
             {'range': [30, 70], 'color': 'rgba(255, 165, 0, 0.2)'},
@@ -160,10 +186,9 @@ with col_meter:
 with col_table:
     st.subheader("🚨 Vulnerability Feed")
     def get_status(row):
-        if row["cve_id"] in st.session_state.solidifier_log: return "🛡️ SOLIDIFIED"
-        if row["is_kev"]: return "🔴 Unpatched"
-        if row["severity"] == "CRITICAL": return "🟠 Needs Patch"
-        return "🟢 Patched"
+        if row["is_kev"]: return "🔴 KEV — Prioritise Review"
+        if row["severity"] == "CRITICAL": return "🟠 Critical — Review"
+        return "🟡 Monitor"
     
     df["Status"] = df.apply(get_status, axis=1)
     display = df[["cve_id", "vendor", "cvss_score", "epss_score", "composite_risk", "Status", "description"]]
@@ -174,12 +199,12 @@ with col_table:
     })
 
 if st.session_state.solidifier_log:
-    st.error(f"🚨 SOLIDIFIER ACTIVE: {len(st.session_state.solidifier_log)} actively exploited CVEs have been quarantined.")
+    st.info(f"KEV prioritisation marker: {len(st.session_state.solidifier_log)} exploited CVE(s) were flagged for analyst review. No host or network controls are changed by this dashboard.")
     with st.expander("View Defense Log"):
         for cve in st.session_state.solidifier_log:
-            st.code(f"[AUTO-DEFENSE] Applied strict WAF rules for {cve}.", language="bash")
+            st.code(f"[ANALYST REVIEW] {cve} is listed in CISA KEV. This dashboard does not apply WAF or endpoint controls.", language="text")
 elif df["is_kev"].sum() == 0:
-    st.success("✅ No actively exploited CVEs detected. Solidifier standing by.")
+    st.info("No CVEs in this retrieved window matched the KEV catalogue. This does not establish that a system is secure.")
 
 st.divider()
 csv = display.to_csv(index=False).encode('utf-8')
