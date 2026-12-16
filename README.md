@@ -1,38 +1,55 @@
-The NVD API enforces a 120-day window per request, so the code pulls the maximum 3 months the public API allows. This is an API limitation, not a bug.
-***
+# CyberRadar
 
-# 🛡️ CyberRadar
+**Defensive vulnerability intelligence and risk prioritisation.**
 
-**Real-time vulnerability intelligence and risk prioritization.**
-
-[![Live Demo](https://static.streamlit.io/badges/streamlit_badge_black_red.svg)](YOUR_STREAMLIT_LINK_HERE)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-
-CyberRadar aggregates CVE data from NVD, CISA KEV, and FIRST EPSS to identify actively exploited vulnerabilities. It calculates a dynamic **Composite Risk Score** (CVSS + EPSS + KEV) to prioritize threats that are actually being weaponized.
+CyberRadar combines recent CVEs from NVD with the CISA Known Exploited Vulnerabilities catalogue and FIRST EPSS exploitation-probability scores. The Streamlit dashboard is an analyst-facing research tool; it is not an endpoint security product and does not apply patches, WAF rules, or network controls.
 
 ## Features
-- **Live Threat Intel:** Aggregates NVD, CISA KEV, and FIRST EPSS feeds.
-- **Composite Risk Engine:** Weights CVSS (40%) and EPSS (60%). KEV-listed CVEs are forced to a score of `100`.
-- **Solidifier Protocol:** Simulated WAF quarantine logic for exploited CVEs.
-- **Interactive SOC Dashboard:** Polar Threat Radar, System Weakness Gauge, and Vendor Analysis.
-- **Exportable:** Filter by severity/time and download CSV reports.
-- **Resilient:** Built-in API rate limiting, pagination, and caching.
 
-## Tech Stack
-Python · Streamlit · Plotly · Pandas · Pydantic
+- **NVD vulnerability feed:** publication-date query with a selectable 7-, 30-, 90-, or 120-day window.
+- **CISA KEV matching:** identifies CVEs present in the Known Exploited Vulnerabilities catalogue.
+- **FIRST EPSS enrichment:** attaches exploitation-probability scores where the feed returns a value.
+- **Composite risk score:** combines CVSS (40%) and EPSS (60%); KEV-listed entries receive a priority score of 100.
+- **Coverage-aware scoring:** records missing a required CVSS or EPSS input remain unscored instead of receiving an artificially low composite.
+- **Analyst dashboard:** severity radar, vendor summary, risk posture gauge, filters, and CSV export.
+- **Source-completeness handling:** NVD pagination, CISA KEV, and EPSS transport/schema failures are surfaced. Incomplete source snapshots are not displayed as complete results.
+
+## Data integrity and interpretation
+
+NVD queries are limited to a maximum 120-day publication window. The dashboard shows the successful retrieval timestamp and selected NVD time window.
+
+If an NVD page fails after earlier pages succeeded, the partial NVD records are discarded and the dashboard reports an incomplete scan. A failed CISA KEV request is not treated as an empty KEV catalogue. A failed EPSS request also stops the snapshot rather than silently replacing unavailable probabilities with zero.
+
+An individual CVE may still have no EPSS result even when the EPSS service responds successfully. Such a CVE is shown without a composite risk score and excluded from the posture average. KEV-listed CVEs receive the configured priority score of 100.
+
+**Important:** absence from these feeds does not establish that a product, network, or organisation is safe. The dashboard is a research and prioritisation aid, not a complete threat feed or automatic defence system.
+
+## Solidifier label
+
+The dashboard's KEV marker is an analyst-prioritisation indicator only. It records CVEs for review in the Streamlit session. It does not quarantine vulnerabilities, deploy WAF rules, change endpoint state, or remediate a system.
 
 ## Quick Start
+
 ```bash
 git clone https://github.com/Gitcoder12/CyberRadar.git
 cd CyberRadar
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 streamlit run dashboard.py
 ```
-*Note: Set `NVD_API_KEY` in your environment to bypass NVD rate limits.*
+
+Set `NVD_API_KEY` in the environment to use the authenticated NVD request rate.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The GitHub Actions workflow runs source compilation and the threat-feed regression tests on pushes and pull requests targeting `main` or `unified`.
 
 ## License
-MIT License
 
+MIT
 
 ---
 
