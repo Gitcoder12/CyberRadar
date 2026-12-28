@@ -8,6 +8,14 @@ Reviewed: https://github.com/mukul975/cve-mcp-server
 
 The upstream repository has inconsistent license metadata: its root LICENSE is Apache License 2.0, while README.md and the MIT classifier in pyproject.toml state MIT. Treat the actual LICENSE file as authoritative unless the maintainer clarifies otherwise. CyberRadar's own root LICENSE is MIT and its README badge must match it. This integration independently implements adapters against public OSV and MITRE data interfaces and reuses CyberRadar's own NVD/KEV/EPSS pipeline. See THIRD_PARTY_NOTICES.md.
 
+## Install and run
+Install the repository requirements, then start the stdio server:
+
+    python -m pip install -r requirements.txt
+    python -m mcp_server
+
+Configure the optional NVD_API_KEY in your environment if higher NVD rate limits are needed.
+
 ## MCP tools
 Run python -m mcp_server to expose read-only tools over stdio:
 - cyberradar_cve_intelligence(cve_id): NVD + existing KEV/EPSS enrichment and CyberRadar score, with source status and evidence.
