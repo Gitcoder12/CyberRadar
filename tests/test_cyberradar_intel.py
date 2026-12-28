@@ -9,6 +9,7 @@ import requests
 
 import cyberradar_intel as intel
 
+
 def response(payload: dict, status: int = 200) -> MagicMock:
     item = MagicMock()
     item.status_code = status
