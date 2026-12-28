@@ -12,6 +12,8 @@ select = ["E", "F", "I", "UP", "B", "S", "BLE", "C4"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"]
+"cyberradar_intel.py" = ["E501"]
+"tests/test_cyberradar_intel.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

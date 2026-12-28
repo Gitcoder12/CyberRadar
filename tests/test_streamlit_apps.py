@@ -52,7 +52,7 @@ def test_dashboard_renders_metrics_charts_and_solidifier_offline() -> None:
         "Critical Alerts": "1",
         "Unique Vendors": "2",
     }
-    assert any("SOLIDIFIER ACTIVE" in err.value for err in at.error)
+    assert any("KEV INTELLIGENCE" in el.value for el in at.info)
 
     # Toggle KEV-only filter and verify metrics narrow cleanly without exceptions.
     at.checkbox[0].set_value(True).run()

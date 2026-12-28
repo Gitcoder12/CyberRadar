@@ -1,0 +1,29 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://github.com/Gitcoder12/CyberRadar/blob/main/docs/attackwatch-intelligence-v1.schema.json",
+  "title":"CyberRadar to AttackWatch Intelligence Contract",
+  "description":"Read-only, evidence-backed CVE intelligence payload.",
+  "type":"object",
+  "required":["schema_version","cve_id","fetched_at","partial","risk","evidence","sources"],
+  "properties":{
+    "schema_version":{"const":"1.0.0"},
+    "cve_id":{"type":"string","pattern":"^CVE-[0-9]{4}-[0-9]{4,}$"},
+    "fetched_at":{"type":"string","format":"date-time"},
+    "partial":{"type":"boolean"},
+    "risk":{"type":["object","null"],"required":["score","label","scoring_version","formula","components"],"properties":{
+      "score":{"type":"integer","minimum":0,"maximum":100},
+      "label":{"type":"string"},
+      "scoring_version":{"type":"string"},
+      "formula":{"type":"string"},
+      "components":{"type":"object","required":["cvss","epss","is_kev"],"properties":{
+        "cvss":{"type":["number","null"],"minimum":0,"maximum":10},
+        "epss":{"type":["number","null"],"minimum":0,"maximum":1},
+        "is_kev":{"type":"boolean"}
+      },"additionalProperties":false}
+    },"additionalProperties":true},
+    "evidence":{"type":"array","items":{"type":"object"}},
+    "sources":{"type":"object","additionalProperties":{"type":"object","required":["status"],"properties":{"status":{"enum":["ok","error","not_found","no_score"]},"error":{"type":"string"}},"additionalProperties":true}},
+    "vulnerability":{"type":"object"}
+  },
+  "additionalProperties":true
+}
