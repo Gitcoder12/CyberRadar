@@ -7,7 +7,7 @@ import logging
 import re
 import threading
 import time
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 
 import requests
@@ -112,7 +112,7 @@ def get_cve_intelligence(cve_id: str) -> dict[str, Any]:
     key = f"cve:{normalized}"
     cached = _cache_get(key)
     if cached is not None:
-        return cached
+        return cast(dict[str, Any], cached)
     fetched_at = dt.datetime.now(dt.UTC).isoformat()
     result: dict[str, Any] = {"schema_version":"1.0.0","cve_id":normalized,"fetched_at":fetched_at,"partial":False,"risk":None,"evidence":[],"sources":{}}
     try:
