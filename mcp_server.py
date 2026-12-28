@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import asyncio
 
-from mcp.server.fastmcp import FastMCP  # type: ignore[attr-defined]
+from mcp.server.fastmcp import FastMCP
 
 from cyberradar_intel import get_cve_intelligence, map_cve_to_attack, scan_dependency
 
