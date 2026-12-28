@@ -35,6 +35,11 @@ streamlit run dashboard.py
 - AttackWatch JSON contract: `docs/attackwatch-intelligence-v1.schema.json`.
 - Setup, scoring, source limitations, and security notes: `docs/CVE_MCP_INTEGRATION.md`.
 
+## MCP integration
+- Read-only MCP tools for CVE intelligence, OSV dependency queries, and explicit MITRE ATT&CK references.
+- AttackWatch JSON contract: `docs/attackwatch-intelligence-v1.schema.json`.
+- Setup, scoring, source limitations, and security notes: `docs/CVE_MCP_INTEGRATION.md`.
+
 ## License
 MIT License
 
