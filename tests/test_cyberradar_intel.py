@@ -1,5 +1,6 @@
 """Offline tests for the read-only CVE/OSV/ATT&CK integration."""
 from __future__ import annotations
+
 import json
 from unittest.mock import MagicMock
 
