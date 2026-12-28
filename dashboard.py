@@ -81,22 +81,10 @@ col4.metric("Unique Vendors", df["vendor"].nunique())
 
 st.divider()
 
-# --- Solidifier Logic ---
-if "kev_observed" not in st.session_state:
-    st.session_state.kev_observed = []
-
-def record_kev_observations(frame):
-    """Record CVEs present in CISA KEV; this is intelligence, not enforcement."""
-    newly_observed = []
-    for _, row in frame.iterrows():
-        if row["is_kev"]:
-            cve_id = row["cve_id"]
-            if cve_id not in st.session_state.kev_observed:
-                st.session_state.kev_observed.append(cve_id)
-                newly_observed.append(cve_id)
-    return newly_observed
-
-record_kev_observations(df)
+# --- Read-only CISA KEV intelligence ---
+st.session_state.kev_observed = (
+    df.loc[df["is_kev"], "cve_id"].dropna().astype(str).unique().tolist()
+)
 
 chart_col1, chart_col2 = st.columns(2)
 
@@ -159,17 +147,18 @@ with col_meter:
 with col_table:
     st.subheader("🚨 Vulnerability Feed")
     def get_status(row):
-        if row["cve_id"] in st.session_state.kev_observed: return "🔴 KEV LISTED — VERIFY PATCH"
-        if row["is_kev"]: return "🔴 Unpatched"
-        if row["severity"] == "CRITICAL": return "🟠 Needs Patch"
-        return "🟢 Patched"
+        if row["is_kev"]:
+            return "🔴 KEV LISTED — VERIFY PATCH"
+        if row["severity"] == "CRITICAL":
+            return "🟠 CRITICAL — REVIEW"
+        return "⚪ NO KEV LISTING — VERIFY
     
     df["Status"] = df.apply(get_status, axis=1)
     display = df[["cve_id", "vendor", "cvss_score", "epss_score", "composite_risk", "Status", "description"]]
     
     st.dataframe(display, use_container_width=True, hide_index=True, height=280, column_config={
         "cve_id": "CVE ID", "vendor": "Vendor", "cvss_score": "CVSS", "epss_score": "EPSS", 
-        "composite_risk": "Risk Score", "Status": "Patch Status", "description": "Description"
+        "composite_risk": "Risk Score", "Status": "Triage Status", "description": "Description"
     })
 
 if st.session_state.kev_observed:
