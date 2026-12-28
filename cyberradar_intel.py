@@ -1,5 +1,6 @@
 """Read-only CVE, OSV dependency, and MITRE ATT&CK adapters."""
 from __future__ import annotations
+
 import copy
 import datetime as dt
 import logging
@@ -8,6 +9,7 @@ import threading
 import time
 from typing import Any
 from urllib.parse import urlparse
+
 import requests
 
 from config import FEED_REQUEST_TIMEOUT, NVD_API_URL, NVD_REQUEST_TIMEOUT, get_default_headers, get_nvd_headers
