@@ -151,7 +151,7 @@ with col_table:
             return "🔴 KEV LISTED — VERIFY PATCH"
         if row["severity"] == "CRITICAL":
             return "🟠 CRITICAL — REVIEW"
-        return "⚪ NO KEV LISTING — VERIFY
+        return "⚪ NO KEV LISTING — VERIFY"
     
     df["Status"] = df.apply(get_status, axis=1)
     display = df[["cve_id", "vendor", "cvss_score", "epss_score", "composite_risk", "Status", "description"]]
