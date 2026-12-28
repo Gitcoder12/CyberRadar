@@ -4,10 +4,9 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
+import cyberradar_intel as intel
 import pytest
 import requests
-
-import cyberradar_intel as intel
 
 def response(payload: dict, status: int = 200) -> MagicMock:
     item = MagicMock()
