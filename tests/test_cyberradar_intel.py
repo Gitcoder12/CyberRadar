@@ -128,7 +128,9 @@ def test_nvd_api_key_is_sent_but_never_returned(monkeypatch: pytest.MonkeyPatch)
     captured_headers: dict[str, str] = {}
 
     def fake_get(_url: str, **kwargs: object) -> dict:
-        captured_headers.update(kwargs["headers"])  # type: ignore[arg-type]
+        headers = kwargs.get("headers")
+        assert isinstance(headers, dict)
+        captured_headers.update(headers)
         return payload
 
     monkeypatch.setattr(intel, "get_nvd_headers", lambda: {
