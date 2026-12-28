@@ -6,14 +6,14 @@ The NVD API enforces a 120-day window per request, so the code pulls the maximum
 **Real-time vulnerability intelligence and risk prioritization.**
 
 [![Live Demo](https://static.streamlit.io/badges/streamlit_badge_black_red.svg)](YOUR_STREAMLIT_LINK_HERE)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 CyberRadar aggregates CVE data from NVD, CISA KEV, and FIRST EPSS to identify actively exploited vulnerabilities. It calculates a dynamic **Composite Risk Score** (CVSS + EPSS + KEV) to prioritize threats that are actually being weaponized.
 
 ## Features
 - **Live Threat Intel:** Aggregates NVD, CISA KEV, and FIRST EPSS feeds.
 - **Composite Risk Engine:** Weights CVSS (40%) and EPSS (60%). KEV-listed CVEs are forced to a score of `100`.
-- **Solidifier Protocol:** Simulated WAF quarantine logic for exploited CVEs.
+- **KEV Intelligence:** Flags CISA KEV-listed vulnerabilities for human review; does not deploy WAF rules or quarantine systems.
 - **Interactive SOC Dashboard:** Polar Threat Radar, System Weakness Gauge, and Vendor Analysis.
 - **Exportable:** Filter by severity/time and download CSV reports.
 - **Resilient:** Built-in API rate limiting, pagination, and caching.
@@ -29,6 +29,11 @@ pip install -r requirements.txt
 streamlit run dashboard.py
 ```
 *Note: Set `NVD_API_KEY` in your environment to bypass NVD rate limits.*
+
+## MCP integration
+- Read-only MCP tools for CVE intelligence, OSV dependency queries, and explicit MITRE ATT&CK references.
+- AttackWatch JSON contract: `docs/attackwatch-intelligence-v1.schema.json`.
+- Setup, scoring, source limitations, and security notes: `docs/CVE_MCP_INTEGRATION.md`.
 
 ## License
 MIT License

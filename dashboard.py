@@ -82,22 +82,21 @@ col4.metric("Unique Vendors", df["vendor"].nunique())
 st.divider()
 
 # --- Solidifier Logic ---
-if "solidifier_log" not in st.session_state:
-    st.session_state.solidifier_log = []
-    st.session_state.threat_counts = {}
+if "kev_observed" not in st.session_state:
+    st.session_state.kev_observed = []
 
-def apply_solidifier(df):
-    newly_solidified = []
-    for _, row in df.iterrows():
+def record_kev_observations(frame):
+    """Record CVEs present in CISA KEV; this is intelligence, not enforcement."""
+    newly_observed = []
+    for _, row in frame.iterrows():
         if row["is_kev"]:
             cve_id = row["cve_id"]
-            st.session_state.threat_counts[cve_id] = st.session_state.threat_counts.get(cve_id, 0) + 1
-            if st.session_state.threat_counts[cve_id] >= 1 and cve_id not in st.session_state.solidifier_log:
-                st.session_state.solidifier_log.append(cve_id)
-                newly_solidified.append(cve_id)
-    return newly_solidified
+            if cve_id not in st.session_state.kev_observed:
+                st.session_state.kev_observed.append(cve_id)
+                newly_observed.append(cve_id)
+    return newly_observed
 
-apply_solidifier(df)
+record_kev_observations(df)
 
 chart_col1, chart_col2 = st.columns(2)
 
@@ -160,7 +159,7 @@ with col_meter:
 with col_table:
     st.subheader("🚨 Vulnerability Feed")
     def get_status(row):
-        if row["cve_id"] in st.session_state.solidifier_log: return "🛡️ SOLIDIFIED"
+        if row["cve_id"] in st.session_state.kev_observed: return "🔴 KEV LISTED — VERIFY PATCH"
         if row["is_kev"]: return "🔴 Unpatched"
         if row["severity"] == "CRITICAL": return "🟠 Needs Patch"
         return "🟢 Patched"
@@ -173,13 +172,13 @@ with col_table:
         "composite_risk": "Risk Score", "Status": "Patch Status", "description": "Description"
     })
 
-if st.session_state.solidifier_log:
-    st.error(f"🚨 SOLIDIFIER ACTIVE: {len(st.session_state.solidifier_log)} actively exploited CVEs have been quarantined.")
-    with st.expander("View Defense Log"):
-        for cve in st.session_state.solidifier_log:
-            st.code(f"[AUTO-DEFENSE] Applied strict WAF rules for {cve}.", language="bash")
+if st.session_state.kev_observed:
+    st.info(f"📌 KEV INTELLIGENCE: {len(st.session_state.kev_observed)} CVEs in this result set are listed in CISA KEV. This is informational only; CyberRadar has not blocked traffic, deployed WAF rules, or quarantined systems.")
+    with st.expander("View observed KEV entries"):
+        for cve in st.session_state.kev_observed:
+            st.code(f"[CISA KEV] {cve} — verify exposure and vendor patch status.", language="text")
 elif df["is_kev"].sum() == 0:
-    st.success("✅ No actively exploited CVEs detected. Solidifier standing by.")
+    st.info("No KEV-listed CVEs in the current result set. This does not prove that a system is safe.")
 
 st.divider()
 csv = display.to_csv(index=False).encode('utf-8')
