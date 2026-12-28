@@ -1,5 +1,6 @@
 """Read-only Model Context Protocol interface for CyberRadar intelligence."""
 from __future__ import annotations
+
 import asyncio
 
 from mcp.server.fastmcp import FastMCP
