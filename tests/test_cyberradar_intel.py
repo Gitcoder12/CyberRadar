@@ -1,6 +1,7 @@
 """Offline tests for the read-only CVE/OSV/ATT&CK integration."""
 from __future__ import annotations
 
+import asyncio
 import json
 from unittest.mock import MagicMock
 
@@ -108,3 +109,52 @@ def test_redirects_are_disabled_for_outbound_requests(monkeypatch: pytest.Monkey
     monkeypatch.setattr(intel.requests,"get",fake_get)
     intel._get_json("https://api.osv.dev/v1/test")
     assert seen["allow_redirects"] is False
+
+
+
+def test_nvd_api_key_is_sent_but_never_returned(monkeypatch: pytest.MonkeyPatch) -> None:
+    payload = {
+        "vulnerabilities": [
+            {
+                "cve": {
+                    "id": "CVE-2026-54321",
+                    "descriptions": [{"lang": "en", "value": "Synthetic secret test"}],
+                    "metrics": {},
+                    "configurations": [],
+                }
+            }
+        ]
+    }
+    captured_headers: dict[str, str] = {}
+
+    def fake_get(_url: str, **kwargs: object) -> dict:
+        captured_headers.update(kwargs["headers"])  # type: ignore[arg-type]
+        return payload
+
+    monkeypatch.setattr(intel, "get_nvd_headers", lambda: {
+        "User-Agent": "CyberRadar test",
+        "apiKey": "do-not-leak-this-key",
+    })
+    monkeypatch.setattr(intel, "_get_json", fake_get)
+    monkeypatch.setattr(intel, "_fetch_kev_with_error", lambda: (set(), None))
+    monkeypatch.setattr(
+        intel,
+        "_enrich_with_epss_with_error",
+        lambda _cves: ({"CVE-2026-54321": 0.02}, None),
+    )
+
+    result = intel.get_cve_intelligence("CVE-2026-54321")
+    assert captured_headers["apiKey"] == "do-not-leak-this-key"
+    assert "do-not-leak-this-key" not in json.dumps(result)
+
+
+def test_mcp_server_registers_only_read_only_intelligence_tools() -> None:
+    from mcp_server import mcp
+
+    tools = asyncio.run(mcp.list_tools())
+    names = {tool.name for tool in tools}
+    assert names == {
+        "cyberradar_cve_intelligence",
+        "cyberradar_scan_dependency",
+        "cyberradar_map_attack",
+    }
