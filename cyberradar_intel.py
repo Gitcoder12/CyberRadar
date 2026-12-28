@@ -12,8 +12,21 @@ from urllib.parse import urlparse
 
 import requests
 
-from config import FEED_REQUEST_TIMEOUT, NVD_API_URL, NVD_REQUEST_TIMEOUT, get_default_headers, get_nvd_headers
-from fetcher import _enrich_with_epss_with_error, _extract_cvss, _extract_description, _fetch_kev_with_error, calculate_composite_risk, extract_vendor
+from config import (
+    FEED_REQUEST_TIMEOUT,
+    NVD_API_URL,
+    NVD_REQUEST_TIMEOUT,
+    get_default_headers,
+    get_nvd_headers,
+)
+from fetcher import (
+    _enrich_with_epss_with_error,
+    _extract_cvss,
+    _extract_description,
+    _fetch_kev_with_error,
+    calculate_composite_risk,
+    extract_vendor,
+)
 from models import Vulnerability
 
 logger = logging.getLogger(__name__)
