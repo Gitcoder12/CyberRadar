@@ -174,7 +174,7 @@ def scan_dependency(package: str, ecosystem: str, version: str) -> dict[str, Any
     key = f"osv:{eco}:{name}:{ver}"
     cached = _cache_get(key)
     if cached is not None:
-        return cached
+        return cast(dict[str, Any], cached)
     payload: dict[str, Any] = {"package":{"name":name,"ecosystem":eco}}
     if ver:
         payload["version"] = ver
@@ -208,7 +208,7 @@ def map_cve_to_attack(cve_id: str) -> dict[str, Any]:
     key = f"attack:{normalized}"
     cached = _cache_get(key)
     if cached is not None:
-        return cached
+        return cast(dict[str, Any], cached)
     fetched_at = dt.datetime.now(dt.UTC).isoformat()
     try:
         dataset = _load_attack_dataset()
